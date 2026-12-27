@@ -1,5 +1,5 @@
 <resources>
-    <color name="bg_dark">#090A0D</color>
-    <color name="accent_indigo">#6366F1</color>
-    <color name="ic_launcher_bg">#0D0F14</color>
+    <color name="bg_dark">#060A08</color>
+    <color name="accent_indigo">#10B981</color>
+    <color name="ic_launcher_bg">#07110D</color>
 </resources>

@@ -3,7 +3,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Cricket ball body -->
     <path
-        android:fillColor="#6366F1"
-        android:pathData="M42,33.5c0,-2.4 2.6,-3.8 4.6,-2.6l31.8,19.3c2,1.2 2,4 0,5.2L46.6,74.7c-2,1.2 -4.6,-0.2 -4.6,-2.6V33.5z" />
+        android:fillColor="#E11D48"
+        android:pathData="M54,30A24,24 0,1 1,53.99,30Z" />
+    <!-- Subtle seam stitching -->
+    <path
+        android:strokeColor="#FEF2F2"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M37,39 C45,46 51,55 55,69" />
+    <path
+        android:strokeColor="#FEF2F2"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M51,31 C58,43 62,53 64,66" />
 </vector>
