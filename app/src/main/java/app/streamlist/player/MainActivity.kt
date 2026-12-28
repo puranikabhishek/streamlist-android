@@ -78,6 +78,8 @@ class MainActivity : AppCompatActivity() {
         settings.useWideViewPort = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
         settings.cacheMode = WebSettings.LOAD_DEFAULT
+        // Tag User-Agent so the web app can launch true top-level fullscreen player mode inside the APK
+        settings.userAgentString = "${settings.userAgentString} 22YardsApp/1.0"
         // Intercept and silently drop all JS window.open() popups
         settings.setSupportMultipleWindows(true)
         settings.javaScriptCanOpenWindowsAutomatically = false
@@ -96,6 +98,26 @@ class MainActivity : AppCompatActivity() {
                     return AdBlocker.emptyResponse(urlStr)
                 }
                 return super.shouldInterceptRequest(view, request)
+            }
+
+            override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                super.onPageStarted(view, url, favicon)
+                val u = url?.lowercase() ?: return
+                if (u.contains("playsza.st/player.php")) {
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    hideSystemBars()
+                } else if (u.contains("yards-c0c3e.web.app")) {
+                    requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+                    showSystemBars()
+                }
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                val u = url?.lowercase() ?: return
+                if (u.contains("playsza.st/player.php")) {
+                    injectFullscreenPlayerCss(view)
+                }
             }
 
             override fun shouldOverrideUrlLoading(
@@ -155,6 +177,37 @@ class MainActivity : AppCompatActivity() {
                 exitFullscreen()
             }
         }
+    }
+
+    /**
+     * Strips CricHD header, footer, "Please wait" banner, social buttons, and sidebars,
+     * and expands the actual embedz.php video iframe edge-to-edge (100vw x 100vh).
+     */
+    private fun injectFullscreenPlayerCss(view: WebView?) {
+        if (view == null) return
+        val js = """
+            (function() {
+              if (document.getElementById('__22yards_fs')) return;
+              var style = document.createElement('style');
+              style.id = '__22yards_fs';
+              style.textContent = [
+                'html, body { margin:0!important; padding:0!important; background:#000!important; overflow:hidden!important; width:100vw!important; height:100vh!important; }',
+                'header, footer, nav, .share-button, [id*="cid"], [class*="text-orange"] { display:none!important; }',
+                'iframe[src*="embedz.php"], #myIframe { position:fixed!important; top:0!important; left:0!important; right:0!important; bottom:0!important; width:100vw!important; height:100vh!important; border:0!important; margin:0!important; padding:0!important; z-index:2147483647!important; background:#000!important; }'
+              ].join(' ');
+              (document.head || document.documentElement).appendChild(style);
+              var tries = 0;
+              var t = setInterval(function() {
+                tries++;
+                var f = document.querySelector('iframe[src*="embedz.php"], #myIframe');
+                if (f) {
+                  f.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;border:0!important;margin:0!important;padding:0!important;z-index:2147483647!important;background:#000!important;';
+                }
+                if (tries >= 20) clearInterval(t);
+              }, 300);
+            })();
+        """.trimIndent()
+        view.evaluateJavascript(js, null)
     }
 
     private fun exitFullscreen() {
