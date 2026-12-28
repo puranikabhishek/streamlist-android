@@ -202,9 +202,26 @@ class MainActivity : AppCompatActivity() {
                 var f = document.querySelector('iframe[src*="embedz.php"], #myIframe');
                 if (f) {
                   f.style.cssText = 'position:fixed!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100vh!important;border:0!important;margin:0!important;padding:0!important;z-index:2147483647!important;background:#000!important;';
+                  // Same-origin (both on playsza.st): remove the permanent "CLICK HERE TO UNMUTE" overlay
+                  try {
+                    var idoc = f.contentDocument || (f.contentWindow && f.contentWindow.document);
+                    if (idoc) {
+                      if (!idoc.getElementById('__22yards_inner_fs')) {
+                        var ist = idoc.createElement('style');
+                        ist.id = '__22yards_inner_fs';
+                        ist.textContent = '#UnMutePlayer, .unmute { display:none!important; visibility:hidden!important; opacity:0!important; pointer-events:none!important; }';
+                        (idoc.head || idoc.documentElement).appendChild(ist);
+                      }
+                      var btn = idoc.getElementById('UnMutePlayer');
+                      if (btn) btn.remove();
+                      if (f.contentWindow && typeof f.contentWindow.WSUnmute === 'function') {
+                        f.contentWindow.WSUnmute();
+                      }
+                    }
+                  } catch (e) {}
                 }
-                if (tries >= 20) clearInterval(t);
-              }, 300);
+                if (tries >= 30) clearInterval(t);
+              }, 350);
             })();
         """.trimIndent()
         view.evaluateJavascript(js, null)
